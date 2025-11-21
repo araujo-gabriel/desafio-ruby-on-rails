@@ -1,9 +1,7 @@
 namespace ByCoders.Challenge.Models;
 
-/// <summary>
-/// ViewModel representing a store with its calculated balance
-/// </summary>
-public class StoreBalance
+
+public sealed class StoreBalance
 {
     public int StoreId { get; set; }
     public string StoreName { get; set; } = string.Empty;
