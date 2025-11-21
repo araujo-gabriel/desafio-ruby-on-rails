@@ -1,0 +1,455 @@
+@model IEnumerable<ByCoders.Challenge.Models.StoreBalance>
+
+@{
+    ViewData["Title"] = "Transactions by Store";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+            color: #2d3748;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .actions {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border-left: 4px solid #38a169;
+        }
+        
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border-left: 4px solid #e53e3e;
+        }
+        
+        .store-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .store-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .store-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .store-info h2 {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+        
+        .store-info p {
+            color: #718096;
+            font-size: 16px;
+        }
+        
+        .store-balance {
+            text-align: right;
+        }
+        
+        .balance-label {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .balance-value {
+            font-size: 32px;
+            font-weight: bold;
+        }
+        
+        .balance-positive {
+            color: #38a169;
+        }
+        
+        .balance-negative {
+            color: #e53e3e;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+        
+        .stat-credits {
+            color: #38a169;
+        }
+        
+        .stat-debits {
+            color: #e53e3e;
+        }
+        
+        .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .transactions-table th {
+            background: #edf2f7;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #4a5568;
+            border-bottom: 2px solid #cbd5e0;
+        }
+        
+        .transactions-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .transactions-table tr:hover {
+            background: #f7fafc;
+        }
+        
+        .transaction-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .type-credit {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        
+        .type-debit {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 60px 20px;
+            color: #718096;
+        }
+        
+        .no-data-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-transactions {
+            background: #edf2f7;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #4a5568;
+            transition: background 0.3s ease;
+        }
+        
+        .toggle-transactions:hover {
+            background: #e2e8f0;
+        }
+        
+        .toggle-transactions:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+        
+        .transactions-list {
+            display: none;
+            margin-top: 20px;
+        }
+        
+        .transactions-list.show {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Transactions by Store</h1>
+            <p>View and manage imported financial transactions</p>
+        </div>
+        
+        <div class="actions">
+            <a href="@Url.Action("Upload", "Transactions")" class="btn btn-primary">Import New CNAB File</a>
+        </div>
+        
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">
+                ✓ @TempData["Success"]
+            </div>
+        }
+        
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-error">
+                ✗ @TempData["Error"]
+            </div>
+        }
+        
+        @if (Model != null && Model.Any())
+        {
+            foreach (var store in Model)
+            {
+                <div class="store-card">
+                    <div class="store-header">
+                        <div class="store-info">
+                            <h2>@store.StoreName</h2>
+                            <p>Owner: @store.StoreOwner</p>
+                        </div>
+                        <div class="store-balance">
+                            <div class="balance-label">Total Balance</div>
+                            <div class="balance-value @(store.Balance >= 0 ? "balance-positive" : "balance-negative")">
+                                $ @store.Balance.ToString("N2")
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-box">
+                            <div class="stat-label">Total Transactions</div>
+                            <div class="stat-value">@store.TransactionCount</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Credits</div>
+                            <div class="stat-value stat-credits">$ @store.TotalEntries.ToString("N2")</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">Debits</div>
+                            <div class="stat-value stat-debits">$ @store.TotalExits.ToString("N2")</div>
+                        </div>
+                    </div>
+                    
+                    @if (store.TransactionCount > 0)
+                    {
+                        <button class="toggle-transactions" onclick="loadTransactions(@store.StoreId, this)">
+                            View Transaction Details
+                        </button>
+                        
+                        <div id="transactions-@store.StoreId" class="transactions-list">
+                            <div class="loading">Loading transactions...</div>
+                        </div>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="store-card">
+                <div class="no-data">
+                    <div class="no-data-icon">📭</div>
+                    <h2>No transactions found</h2>
+                    <p>Import a CNAB file to view transactions</p>
+                    <br>
+                    <a href="@Url.Action("Upload", "Transactions")" class="btn btn-primary">Import CNAB File</a>
+                </div>
+            </div>
+        }
+    </div>
+    
+    <script>
+        const loadedStores = new Set();
+        
+        async function loadTransactions(storeId, button) {
+            const container = document.getElementById(`transactions-${storeId}`);
+            
+            if (container.classList.contains('show')) {
+                container.classList.remove('show');
+                button.textContent = 'View Transaction Details';
+                return;
+            }
+            
+            if (loadedStores.has(storeId)) {
+                container.classList.add('show');
+                button.textContent = 'Hide Transaction Details';
+                return;
+            }
+            
+            button.disabled = true;
+            container.classList.add('show');
+            
+            try {
+                const response = await fetch(`/Transactions/Store/${storeId}/Transactions`);
+                
+                if (!response.ok) {
+                    throw new Error('Error loading transactions');
+                }
+                
+                const transactions = await response.json();
+                
+                if (transactions.length === 0) {
+                    container.innerHTML = '<div class="loading">No transactions found</div>';
+                    return;
+                }
+                
+                let html = `
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>CPF</th>
+                                <th>Card</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                transactions.forEach(t => {
+                    const dateObj = new Date(t.transactionDate);
+                    const year = dateObj.getFullYear();
+                    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                    const day = String(dateObj.getDate()).padStart(2, '0');
+                    const date = `${year}/${month}/${day}`;
+                    
+                    const sign = t.type.sign === '+' ? '+' : '-';
+                    const signColor = t.type.sign === '+' ? '#38a169' : '#e53e3e';
+                    const typeClass = t.type.sign === '+' ? 'type-credit' : 'type-debit';
+                    
+                    html += `
+                        <tr>
+                            <td>${date}</td>
+                            <td>${t.transactionTime}</td>
+                            <td>
+                                <span class="transaction-type ${typeClass}">
+                                    ${t.type.description}
+                                </span>
+                            </td>
+                            <td style="color: ${signColor}">
+                                ${sign} $ ${t.value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                            </td>
+                            <td>${t.cpf}</td>
+                            <td>${t.card}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += '</tbody></table>';
+                container.innerHTML = html;
+                loadedStores.add(storeId);
+                button.textContent = 'Hide Transaction Details';
+                
+            } catch (error) {
+                container.innerHTML = `<div class="loading" style="color: #e53e3e;">✗ ${error.message}</div>`;
+            } finally {
+                button.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
