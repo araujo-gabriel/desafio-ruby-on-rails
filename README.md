@@ -120,4 +120,26 @@ docker-compose down
 3. Verify import confirmation
 4. Access http://localhost:8080/Transactions to see results
 
+### 2. Running Unit Tests
+
+The project includes comprehensive unit tests for CNAB parsing functionality.
+
+**Quick test execution:**
+
+Linux/Mac:
+```bash
+chmod +x run-tests.sh
+./run-tests.sh
+```
+
+Windows:
+```cmd
+run-tests.bat
+```
+
+**Manual test execution:**
+```bash
+cd ByCoders.Challenge.Tests
+dotnet test
+```
 
